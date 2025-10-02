@@ -8,7 +8,6 @@ urlpatterns = [
     path('logout/', views.logout_page, name="logout"),
     path('signup/', views.signup_view, name="signup"),
     path('chatter/', views.home_page, name="home"),
-    path('verify/', views.verify_email, name="verify-email"),  # New route
 
     # Post-related pages
     path('posts/', views.posts_page, name='posts'),

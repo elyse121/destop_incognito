@@ -4,11 +4,13 @@ from django.contrib.auth.models import User
 class Message(models.Model):
     sender = models.ForeignKey(User, related_name="sent_messages", on_delete=models.CASCADE)
     receiver = models.ForeignKey(User, related_name="received_messages", on_delete=models.CASCADE)
-    content = models.TextField()
+    content = models.TextField(blank=True, null=True)
+    media = models.FileField(upload_to="chat_media/", blank=True, null=True)  # ✅ add this
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.sender} -> {self.receiver}: {self.content[:20]}"
+        return f"{self.sender} -> {self.receiver}: {self.content[:20] if self.content else '📎 Media'}"
+
 class GroupChat(models.Model):
     sender = models.ForeignKey(User, on_delete=models.CASCADE)
     message = models.TextField()
@@ -41,3 +43,6 @@ class TunnelMessage(models.Model):
 
     def __str__(self):
         return f"[{self.tunnel.chat_room_id}] {self.sender.username} -> {self.receiver.username}: {self.content[:30]}"
+
+
+

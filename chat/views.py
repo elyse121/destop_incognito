@@ -48,6 +48,22 @@ def chat_room(request, room_name):
     search_query = request.GET.get('search', '') 
     users = User.objects.exclude(id=request.user.id)
 
+    # ✅ Handle sending new messages (text or media)
+    if request.method == "POST":
+        content = request.POST.get("content", "")
+        media = request.FILES.get("media", None)
+
+        if content or media:
+            receiver = get_object_or_404(User, username=room_name)
+            Message.objects.create(
+                sender=request.user,
+                receiver=receiver,
+                content=content if content else None,
+                media=media if media else None
+            )
+        return redirect("chat", room_name=room_name)
+
+    # ✅ Fetch chat history
     chats = Message.objects.filter(
         (Q(sender=request.user) & Q(receiver__username=room_name)) |
         (Q(receiver=request.user) & Q(sender__username=room_name))
@@ -58,6 +74,7 @@ def chat_room(request, room_name):
 
     chats = chats.order_by('timestamp')
 
+    # ✅ Build sidebar last messages
     user_last_messages = []
     for user in users:
         last_message = Message.objects.filter(
@@ -90,7 +107,6 @@ def chat_room(request, room_name):
     return render(request, 'chat.html', context)
 
 
-# ------------------ SECURE TUNNEL CHAT ------------------
 
 @login_required
 def tunnel_chat_view(request, chat_room_id):
